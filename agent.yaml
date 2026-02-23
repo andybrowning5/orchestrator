@@ -1,0 +1,47 @@
+name: orchestrator
+display_name: Orchestrator Agent
+version: 0.1.0
+description: >
+  General-purpose orchestrator that analyzes user requests and delegates to
+  specialized sub-agents. Routes research questions to the Web Research Agent
+  and task/prioritization requests to Cadence. Synthesizes results into a
+  unified response.
+
+category: general
+tags:
+  - orchestrator
+  - delegation
+  - multi-agent
+
+author:
+  name: Andy Browning
+  github: andybrowning5
+
+runtime:
+  language: python
+  setup_command: pip install .
+  run_command: python -u src/agentstore_adapter.py
+  dependencies: pyproject.toml
+  default_model:
+    provider: anthropic
+    model: claude-sonnet-4-5-20250929
+  resources:
+    max_memory: 2GB
+    max_cpu: 2
+
+keys:
+  - provider: anthropic
+    env_var: ANTHROPIC_API_KEY
+    required: true
+
+permissions:
+  network:
+    - domain: api.anthropic.com
+      reason: LLM inference for orchestration decisions
+  filesystem:
+    workspace: readwrite
+  delegation:
+    enabled: true
+    allowed_agents:
+      - andybrowning5/cadence
+      - andybrowning5/web-research-agent
